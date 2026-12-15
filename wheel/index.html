@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>魔法轉盤・SUNNY魔法數學</title>
+<link rel="icon" href="../img/icon-192.png" />
+<link rel="apple-touch-icon" href="../img/icon-180.png" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../shared/common.css" />
+<style>
+.wrap{display:flex;flex-direction:column;gap:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar .seg button{font-size:17px;padding:8px 16px}
+.seg.mode button.on{background:#e86a92}
+.notice{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-radius:14px;background:#fff4d6;border:1.5px solid #f0d58a;font-size:17px;font-weight:700}
+.notice.show{display:flex}
+.notice button{background:var(--green);color:#fff;border-radius:999px;padding:5px 14px;font-size:15px;font-weight:700}
+.notice button.ghost{background:#fff;color:var(--green);border:1.5px solid #ddd5bf}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px}
+.stage{min-height:0;display:flex;gap:10px;padding:16px;align-items:stretch;justify-content:center;
+  background:radial-gradient(circle,#fff 0 2px,transparent 2.5px) 0 0/26px 26px,linear-gradient(160deg,#fff7fb,#f3fbff)}
+.stage.math{flex-direction:column}
+.mrow{flex:1;min-height:0;display:flex;gap:10px}
+.mexpr{display:flex;justify-content:center;align-items:center;gap:.35em;font-family:Fredoka,"Noto Sans TC",sans-serif;font-weight:700;font-size:clamp(40px,min(6vw,9vh),96px);color:var(--green);padding-bottom:6px}
+.mexpr span{min-width:1.3em;text-align:center;border-bottom:4px dashed #f2b6ca;line-height:1.2}
+.mexpr span.on{border-bottom-color:transparent;animation:popIn .45s}
+.mexpr .q{color:var(--muted);border:0}
+.wb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.wb .cap{font-size:18px;font-weight:900;color:var(--muted);letter-spacing:2px}
+.wb .holder{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.wb canvas{display:block;cursor:pointer;touch-action:manipulation}
+.side{min-height:0;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.spin{height:78px;border-radius:22px;background:linear-gradient(#ffd45c,#f0b93a);color:#4a3200;font-size:34px;font-weight:900;box-shadow:0 5px 0 #c08e1c;letter-spacing:4px}
+.spin:active{transform:translateY(4px);box-shadow:0 1px 0 #c08e1c}
+.spin:disabled{opacity:.45}
+.small{background:#fff;border:1.5px solid #dcd6c4;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:700;color:var(--green2)}
+.last{border-radius:18px;background:#fff6fa;border:2px dashed #f2b6ca;padding:12px 14px;text-align:center;min-height:92px;display:flex;flex-direction:column;justify-content:center}
+.last .lab{font-size:14px;font-weight:900;color:#c9768f;letter-spacing:2px}
+.last .v{font-size:36px;font-weight:900;color:var(--ink);line-height:1.25;word-break:break-all}
+.last .v small{display:block;font-size:20px;color:var(--green2)}
+.stat{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700;color:var(--muted)}
+.stat b{color:var(--ink);font-family:Fredoka;font-size:22px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 11px;border-radius:999px;background:#f1efe6;font-size:16px;font-weight:700;color:var(--ink)}
+button.chip:hover{background:#e7e2d3}
+.chip.off{background:#fde3e3;color:#b23b3f;text-decoration:line-through}
+.chip.new{animation:popIn .45s}
+.hint{font-size:14px;color:var(--muted);font-weight:700}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.team{border-radius:16px;border:2.5px solid var(--c);padding:8px 10px;background:color-mix(in srgb,var(--c) 7%,#fff)}
+.team h3{margin:0 0 6px;font-size:19px;color:var(--c);display:flex;justify-content:space-between}
+.team .chip{background:#fff;border:1.5px solid color-mix(in srgb,var(--c) 40%,#fff)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.btnrow .big-btn{flex:1;height:54px;font-size:20px;padding:0 12px}
+.hist{display:flex;flex-direction:column;gap:6px}
+.hist div{padding:6px 12px;border-radius:12px;background:#f7f4ec;font-weight:700;font-size:16px}
+/* 抽中 */
+.res{flex-direction:column;background:rgba(255,246,251,.97);text-align:center;overflow:hidden;cursor:pointer}
+.res .lab{font-size:clamp(22px,2.6vw,36px);font-weight:900;color:#c9768f;letter-spacing:6px;position:relative;z-index:2}
+.res .names{display:flex;flex-wrap:wrap;justify-content:center;gap:2vw 5vw;max-width:92vw;position:relative;z-index:2}
+.res .nm{font-size:clamp(80px,15vw,220px);font-weight:900;color:var(--green);line-height:1.15;animation:bang .6s cubic-bezier(.2,2,.4,1);text-shadow:0 6px 0 #fff}
+.res .names.many .nm{font-size:clamp(56px,8vw,120px)}
+.res .sub{font-size:clamp(28px,4vw,60px);font-weight:900;color:#e86a92;margin-top:6px;position:relative;z-index:2}
+.res .big-btn{margin-top:26px;position:relative;z-index:2}
+/* 算式作答 */
+.qov{flex-direction:column;background:var(--cream);text-align:center}
+.qwrap{display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center;width:min(1300px,94vw)}
+.qleft{display:flex;flex-direction:column;align-items:center;gap:18px}
+.qright{display:flex;flex-direction:column;align-items:center;gap:12px}
+.qov .who{font-size:clamp(26px,3vw,40px);font-weight:900}
+.qov .qexpr{font-size:clamp(64px,min(8vw,18vh),180px);color:var(--green)}
+.qov .ans{font-size:clamp(28px,3.4vw,52px);font-weight:900;min-height:1.4em}
+.qov .ans.ok{color:var(--green2)}.qov .ans.no{color:var(--red)}
+#qPad.locked{pointer-events:none;opacity:.5}
+/* 設定 */
+.panel{max-width:820px}
+.panel h3{margin:20px 0 6px;font-size:21px;color:var(--green);border-top:1.5px solid var(--line);padding-top:14px}
+.panel h3:first-of-type{border-top:0;padding-top:0}
+.panel textarea{width:100%;min-height:150px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font:700 18px/1.5 "Noto Sans TC",sans-serif;color:var(--ink);resize:vertical}
+.panel textarea.short{min-height:120px}
+.prow{display:grid;grid-template-columns:1fr 92px 60px 40px;gap:8px;align-items:center;margin:6px 0}
+.prow input{height:40px;border:2px solid var(--line);border-radius:10px;padding:0 10px;font:700 17px "Noto Sans TC",sans-serif;color:var(--ink);min-width:0}
+.prow .pct{font-family:Fredoka;font-weight:600;color:var(--muted);text-align:right}
+.prow button{height:40px;border-radius:10px;background:#f6e4e4;color:#b23b3f;font-size:18px}
+@media (max-width:900px), (orientation:portrait){
+  .main{grid-template-columns:minmax(0,1fr);flex:none}
+  .stage{height:min(92vw,62vh);padding:8px}
+  .wb .cap{font-size:14px}
+  .bar .seg button{font-size:15px;padding:7px 12px}
+  .qov{overflow:auto;align-items:flex-start;padding:16px 0}.qwrap{grid-template-columns:1fr;gap:16px;justify-items:center}
+  .prow{grid-template-columns:1fr 70px 50px 36px}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <img class="logo" src="../shared/img/logo.png" alt="SUNNY魔法數學" />
+  <div class="ttl"><h1>魔法轉盤</h1><span class="tag" id="tag"></span></div>
+  <span class="sp"></span>
+  <button class="tbtn" id="helpBtn">玩法說明</button>
+  <button class="tbtn" id="soundBtn">🔊</button>
+  <button class="tbtn fsBtn" id="fsBtn">全螢幕</button>
+  <button class="tbtn" id="setBtn">設定</button>
+</div>
+
+<div class="wrap">
+  <div class="bar">
+    <div class="seg" id="clsSeg"></div>
+    <div class="seg mode" id="modeSeg"></div>
+  </div>
+  <div class="notice" id="notice"></div>
+  <div class="main">
+    <div class="card stage" id="stage"></div>
+    <div class="card side" id="side"></div>
+  </div>
+</div>
+
+<!-- 抽中 -->
+<div class="ov res" id="resOv"><div class="lab" id="resLab"></div><div class="names" id="resNames"></div><div class="sub" id="resSub"></div><button class="big-btn gold" id="resBtn">好！</button></div>
+
+<!-- 算式作答 -->
+<div class="ov qov" id="qOv">
+  <div class="qwrap">
+    <div class="qleft">
+      <div class="who" id="qWho"></div>
+      <div class="qexpr" id="qExpr"></div>
+      <div class="ans" id="qAns"></div>
+      <button class="small" id="qSkip">先不答，看答案</button>
+    </div>
+    <div class="qright"><div class="kscreen" id="qScreen"></div><div id="qPad"></div></div>
+  </div>
+</div>
+
+<!-- 設定 -->
+<div class="ov dim" id="setOv">
+  <div class="panel">
+    <h2>魔法轉盤・設定</h2>
+    <h3 id="sNameTitle">名單</h3>
+    <div class="desc" style="margin:0 0 6px">一行一個名字。正式名單跟座位表同一份，新生、退班浩克會更新；你在這裡改過的，會一直用你的。</div>
+    <textarea id="sNames"></textarea>
+    <div class="btnrow" style="margin-top:6px"><button class="small" id="sRestore">↺ 恢復成正式名單</button></div>
+    <h3>今天請假（點一下就不會轉到，明天自動清空）</h3>
+    <div class="chips" id="sAbsent"></div>
+    <h3>抽人</h3>
+    <div class="row"><span class="lab">抽過的人</span><div class="seg" id="sNoRep"></div></div>
+    <div class="row"><span class="lab">一次抽幾個</span><div class="seg" id="sCount"></div></div>
+    <div class="row"><span class="lab">轉多久</span><div class="seg" id="sSpeed"></div></div>
+    <div class="row"><span class="lab">抽中時</span><div class="seg" id="sDance"></div></div>
+    <h3>任務（一行一個）</h3>
+    <textarea class="short" id="sTasks"></textarea>
+    <div class="btnrow" style="margin-top:6px"><button class="small" id="sTaskReset">↺ 恢復預設任務</button></div>
+    <h3>算式</h3>
+    <div class="row"><span class="lab">算式</span><div class="seg" id="sOps"></div></div>
+    <div class="row"><span class="lab">答題的人</span><div class="seg" id="sWho"></div></div>
+    <h3>幸運獎勵（數字越大越容易轉到）</h3>
+    <div id="sPrizes"></div>
+    <div class="btnrow" style="margin-top:6px"><button class="small" id="sPrizeAdd">＋ 新增獎項</button><button class="small" id="sPrizeReset">↺ 恢復預設獎項</button></div>
+    <button class="start" id="saveBtn">儲存</button>
+  </div>
+</div>
+
+<script src="../shared/common.js"></script>
+<script>
+// ================= 基本資料 =================
+const ROSTER_URL = '/seat/roster.json'; // 座位表的名單（只有綽號），seat_sync.cjs 會更新
+const CLASSES = [['g3', '三年級'], ['g4', '四年級'], ['g5a', '五A'], ['g5b', '五B'], ['g6', '六年級']];
+const MODES = [['pick', '抽人'], ['task', '人＋任務'], ['math', '算式'], ['team', '分隊'], ['prize', '幸運獎勵']];
+const DEF_TASKS = ['上台解一題', '當小老師講一題', '說一句九九乘法', '幫大家出一題', '加一點 ⭐', '再抽一位朋友幫忙'];
+const DEF_PRIZES = [{ t: '寵物蛋 +1 點', w: 30 }, { t: '寵物蛋 +2 點', w: 15 }, { t: '座位瞬移卡', w: 5 }, { t: '免寫一題', w: 15 }, { t: '選下堂遊戲', w: 10 }, { t: '再接再厲', w: 25 }];
+const SPEED = { s: 3000, m: 5000, l: 8000 };
+const PAL = ['#ff9ebb', '#ffd166', '#8fd8f8', '#b5e48c', '#c8b6ff', '#ffb38a', '#7ee0c3', '#ffc6e0'];
+const PAL2 = ['#ffd166', '#8fd8f8', '#ff9ebb', '#b5e48c', '#c8b6ff', '#ffb38a'];
+const TEAM_COLORS = ['#e5484d', '#2f80ed', '#27ae60', '#9b51e0'], TEAM_TINT = ['#f9b4b6', '#a9cbf7', '#a3e0b9', '#d5b8f2'];
+// 分好隊：轉盤換成各隊顏色
+const teamItems = () => teams.list.flatMap((t, i) => t.map(n => ({ label: n, c: TEAM_TINT[i] })));
+const HELP = ['🎡 魔法轉盤怎麼玩', '名字自動放好，轉一轉看輪到誰', [
+  ['🏫', '上面先選<b>班級</b><br>名字自動放進轉盤'],
+  ['👆', '按<b>「轉！」</b><br>或直接點轉盤'],
+  ['🔁', '抽過的人先休息<br>全班輪完<b>自動重來</b>'],
+  ['🎲', '右上換玩法<br><b>任務・算式<br>分隊・獎勵</b>'],
+], '⚙️ 設定裡可以改名單、勾今天請假、改任務和獎項'];
+
+const today = () => new Date().toLocaleDateString('sv');
+const KEY = 'wheel_settings';
+let S = loadSettings(KEY, { cls: 'g3', mode: 'pick', noRepeat: true, count: 1, speed: 'm', dance: false, tasks: DEF_TASKS, ops: ALL_OPS, mathWho: true, prizes: DEF_PRIZES, teams: 2 });
+S.ops = cleanOps(S.ops);
+let roster = {}, rosterLive = false;
+try { roster = JSON.parse(localStorage.getItem('wheel_roster') || '{}'); } catch (_) {}
+let C = loadC(S.cls);
+let busy = false, wheels = [], last = null, teams = null, teamSkip = false, prizeHist = [];
+setupTopButtons();
+
+// 每班自己的資料：自己改的名單、今天請假、抽過的人
+function loadC(k) {
+  const c = loadSettings('wheel_cls_' + k, { custom: null, base: null, absent: [], absentDay: '', picked: [] });
+  if (c.absentDay !== today()) { c.absent = []; c.absentDay = today(); }
+  return c;
+}
+function saveC() { saveSettings('wheel_cls_' + S.cls, C); }
+const names = () => C.custom || roster[S.cls] || [];
+function pool() { const ab = new Set(C.absent), pk = new Set(S.noRepeat ? C.picked : []); return names().filter(n => !ab.has(n) && !pk.has(n)); }
+const present = () => names().filter(n => !C.absent.includes(n));
+
+// ================= 轉盤 =================
+class Wheel {
+  constructor(holder, opt = {}) {
+    this.cv = document.createElement('canvas'); holder.appendChild(this.cv); this.holder = holder;
+    this.ctx = this.cv.getContext('2d'); this.opt = opt; this.items = []; this.rot = Math.random() * 6; this.wob = 0; this.hi = -1; this.blink = 0;
+    this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(holder);
+    this.cv.onclick = () => opt.onTap && opt.onTap();
+  }
+  fit() {
+    const s = Math.floor(Math.min(this.holder.clientWidth, this.holder.clientHeight)); if (s <= 0) return;
+    const d = window.devicePixelRatio || 1; this.size = s; this.dpr = d;
+    this.cv.style.width = this.cv.style.height = s + 'px'; this.cv.width = this.cv.height = Math.round(s * d); this.draw();
+  }
+  set(items) {
+    const P = this.opt.pal || PAL, tot = items.reduce((a, b) => a + (b.w || 1), 0) || 1; let a = 0;
+    this.items = items.map((it, i) => { const sp = (it.w || 1) / tot * Math.PI * 2, o = { ...it, a0: a, a1: a + sp }; a += sp; let c = i % P.length;
+      if (i === items.length - 1 && i > 0 && c === 0) c = 1; o.c = it.c || P[c]; return o; });
+    this.hi = -1; this.draw();
+  }
+  under() { const T = Math.PI * 2, th = ((-this.rot) % T + T) % T; return this.items.findIndex(it => th >= it.a0 && th < it.a1); }
+  draw() {
+    const c = this.ctx, s = this.size; if (!s) return;
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, s, s);
+    const cx = s / 2, cy = s / 2 + s * .025, R = s * .43, U = -Math.PI / 2;
+    // 外框＋小燈泡
+    c.save(); c.shadowColor = 'rgba(120,60,90,.25)'; c.shadowBlur = s * .03; c.shadowOffsetY = s * .012;
+    c.beginPath(); c.arc(cx, cy, R + s * .04, 0, Math.PI * 2); c.fillStyle = '#ff7fa6'; c.fill(); c.restore();
+    c.beginPath(); c.arc(cx, cy, R + s * .04, 0, Math.PI * 2); c.lineWidth = s * .008; c.strokeStyle = '#fff'; c.stroke();
+    const NB = 20; for (let i = 0; i < NB; i++) { const a = i / NB * Math.PI * 2 + this.rot * .0;
+      c.beginPath(); c.arc(cx + Math.cos(a) * (R + s * .021), cy + Math.sin(a) * (R + s * .021), s * .0095, 0, Math.PI * 2);
+      c.fillStyle = (i + this.blink) % 2 ? '#fff6c2' : '#ffe066'; c.fill(); }
+    // 扇形
+    if (!this.items.length) {
+      c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.fillStyle = '#eee9dc'; c.fill();
+      c.fillStyle = '#9a9488'; c.font = `900 ${s * .05}px "Noto Sans TC"`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(this.opt.empty || '沒有名字', cx, cy - R * .5);
+    }
+    this.items.forEach((it, i) => {
+      const a0 = this.rot + it.a0 + U, a1 = this.rot + it.a1 + U;
+      c.beginPath(); if (this.items.length === 1) c.arc(cx, cy, R, 0, Math.PI * 2); else { c.moveTo(cx, cy); c.arc(cx, cy, R, a0, a1); c.closePath(); }
+      c.fillStyle = it.c; c.fill(); c.lineWidth = Math.max(1.5, s * .004); c.strokeStyle = '#fff'; c.stroke();
+      if (i === this.hi) { c.fillStyle = 'rgba(255,255,255,.35)'; c.fill(); c.lineWidth = s * .012; c.strokeStyle = '#ffe066'; c.stroke(); }
+      // 名字：沿半徑排，左半邊翻正才好讀；字多又夠寬就折成兩行
+      const sp = it.a1 - it.a0, inner = R * .3, outer = R * .93, avail = outer - inner, mid = (a0 + a1) / 2;
+      const lab = String(it.label), half = Math.ceil(lab.length / 2);
+      const lines = lab.length > 5 && sp > .6 ? [lab.slice(0, half), lab.slice(half)] : [lab];
+      let fs = Math.min(R * (this.opt.maxFont || .15), Math.min(sp, 1.6) * R * .62 * .78 / lines.length);
+      const fam = /^[\d+−×÷? ]+$/.test(lab) ? 'Fredoka' : '"Noto Sans TC"';
+      c.font = `900 ${fs}px ${fam}`; const w = Math.max(...lines.map(t => c.measureText(t).width)); if (w > avail) { fs *= avail / w; c.font = `900 ${fs}px ${fam}`; }
+      const flip = Math.cos(mid) < -.01;
+      c.save(); c.translate(cx, cy); c.rotate(flip ? mid + Math.PI : mid);
+      c.textAlign = flip ? 'left' : 'right'; c.textBaseline = 'middle'; c.fillStyle = '#3a2a35';
+      lines.forEach((t, k) => c.fillText(t, flip ? -outer : outer, (k - (lines.length - 1) / 2) * fs * 1.1 + fs * .04)); c.restore();
+    });
+    // 中間浩克
+    const hr = R * .25;
+    c.save(); c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowBlur = s * .02;
+    c.beginPath(); c.arc(cx, cy, hr, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.restore();
+    c.beginPath(); c.arc(cx, cy, hr, 0, Math.PI * 2); c.lineWidth = s * .012; c.strokeStyle = '#ffd166'; c.stroke();
+    if (HULK.complete && HULK.naturalWidth) {
+      const k = Math.min(hr * 1.55 / HULK.naturalWidth, hr * 1.55 / HULK.naturalHeight), w = HULK.naturalWidth * k, h = HULK.naturalHeight * k;
+      c.save(); c.beginPath(); c.arc(cx, cy, hr * .92, 0, Math.PI * 2); c.clip(); c.drawImage(HULK, cx - w / 2, cy - h / 2 + hr * .06, w, h); c.restore();
+    }
+    // 指針
+    c.save(); c.translate(cx, cy - R - s * .045); c.rotate(-this.wob * .35);
+    c.beginPath(); c.moveTo(-s * .038, 0); c.lineTo(s * .038, 0); c.lineTo(0, s * .085); c.closePath();
+    c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = s * .012; c.fillStyle = '#e5484d'; c.fill();
+    c.shadowBlur = 0; c.lineWidth = s * .008; c.strokeStyle = '#fff'; c.lineJoin = 'round'; c.stroke();
+    c.beginPath(); c.arc(0, s * .006, s * .016, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.restore();
+  }
+  // 轉到第 idx 格（先決定結果，再演出來）
+  spin(idx, dur) {
+    return new Promise(res => {
+      const T = Math.PI * 2, it = this.items[idx], th = it.a0 + (it.a1 - it.a0) * (.18 + Math.random() * .64);
+      const start = this.rot, total = (((-th - start) % T) + T) % T + Math.max(3, Math.round(dur / 900)) * T, t0 = performance.now();
+      let lastU = this.under(); this.hi = -1;
+      const step = now => {
+        const p = Math.min(1, (now - t0) / dur); this.rot = start + total * (1 - Math.pow(1 - p, 4));
+        const u = this.under(); if (u !== lastU) { lastU = u; this.wob = 1; this.blink++; this.opt.quiet || SFX.tick(); }
+        this.wob *= .8; this.draw();
+        if (p < 1) requestAnimationFrame(step); else { this.rot %= T; this.wob = 0; this.hi = idx; this.draw(); res(it); }
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  destroy() { this.ro.disconnect(); this.cv.remove(); }
+}
+const HULK = new Image(); HULK.onload = () => wheels.forEach(w => w.draw()); HULK.src = '../shared/img/hulk_flex.png';
+
+// ================= 畫面 =================
+function buildStage() {
+  wheels.forEach(w => w.destroy()); wheels = [];
+  const caps = { pick: [''], task: ['誰', '任務'], math: ['數字', '算法', '數字'], team: [''], prize: [''] }[S.mode];
+  const wbs = caps.map(t => `<div class="wb">${t ? `<div class="cap">${t}</div>` : ''}<div class="holder"></div></div>`).join('');
+  $('stage').className = 'card stage' + (S.mode === 'math' ? ' math' : '');
+  $('stage').innerHTML = S.mode === 'math' ? `<div class="mrow">${wbs}</div><div class="mexpr"><span id="mx0"></span><span id="mx1"></span><span id="mx2"></span><b class="q">= ?</b></div>` : wbs;
+  $('stage').querySelectorAll('.holder').forEach((h, i) => wheels.push(new Wheel(h, {
+    onTap: go, pal: S.mode === 'prize' || (S.mode === 'task' && i === 1) ? PAL2 : PAL,
+    quiet: S.mode === 'math' && i > 0, empty: S.mode === 'prize' ? '還沒有獎項' : '沒有名字', maxFont: S.mode === 'math' ? (i === 1 ? .45 : .22) : 0,
+  })));
+  fillWheels();
+}
+function fillWheels() {
+  const nameItems = list => list.map(n => ({ label: n }));
+  if (S.mode === 'pick' || S.mode === 'task') wheels[0].set(nameItems(poolOrReset(false)));
+  if (S.mode === 'task') wheels[1].set(S.tasks.map(t => ({ label: t })));
+  if (S.mode === 'team') wheels[0].set(teams && !teams.left.length ? teamItems() : nameItems(teams ? teams.left : present()));
+  if (S.mode === 'prize') wheels[0].set(S.prizes.map(p => ({ label: p.t, w: p.w })));
+  if (S.mode === 'math' && !wheels[0].items.length) mathFill(last && last.q || newQ());
+}
+// 全班都抽過 → 自動重來
+function poolOrReset(announce) {
+  let p = pool();
+  if (!p.length && S.noRepeat && C.picked.length && present().length) { C.picked = []; saveC(); p = pool(); if (announce) flashNotice('🔁 全班都抽過了，重新開始！'); }
+  return p;
+}
+function render() {
+  const cls = CLASSES.find(c => c[0] === S.cls)[1];
+  $('tag').textContent = `${cls}・${names().length} 人`;
+  segRow('clsSeg', CLASSES, S.cls, v => { if (busy) return; S.cls = v; saveSettings(KEY, S); C = loadC(v); teams = null; last = null; render(); buildStage(); });
+  segRow('modeSeg', MODES, S.mode, v => { if (busy) return; S.mode = v; saveSettings(KEY, S); last = null; render(); buildStage(); });
+  renderNotice(); renderSide();
+}
+function renderSide() {
+  const sd = $('side'), m = S.mode, pk = names().filter(n => C.picked.includes(n));
+  const spinBtn = `<button class="spin" id="spinBtn" ${busy ? 'disabled' : ''}>轉！</button>`;
+  let h = '';
+  if (m === 'pick' || m === 'task') {
+    h = spinBtn + `<div class="last"><div class="lab">剛剛抽到</div><div class="v">${last ? last.names.join('、') + (last.task ? `<small>${last.task}</small>` : '') : '—'}</div></div>
+      <div class="stat"><span>轉盤上還有</span><span><b>${pool().length}</b> 人</span></div>
+      ${C.absent.length ? `<div class="stat"><span>今天請假</span><span><b>${C.absent.length}</b> 人</span></div>` : ''}
+      ${S.noRepeat ? `<div><div class="stat" style="margin-bottom:6px"><span>已經抽過（點名字放回去）</span><button class="small" id="resetPk">↺ 全部重來</button></div>
+      <div class="chips">${pk.map(n => `<button class="chip" data-back="${esc(n)}">${esc(n)}</button>`).join('') || '<span class="hint">還沒有人</span>'}</div></div>` : '<div class="hint">抽過的人會繼續留在轉盤上（設定可以改）</div>'}`;
+  } else if (m === 'math') {
+    h = spinBtn + `<div class="last"><div class="lab">轉出的題目</div><div class="v"><span class="expr">${last && last.q ? last.q.expr + ' = ?' : '—'}</span>${last && last.who ? `<small>答題：${esc(last.who)}</small>` : ''}</div></div>
+      ${last && last.q ? '<button class="big-btn white" id="ansAgain" style="height:54px;font-size:20px">再開一次作答鍵盤</button>' : ''}
+      <div class="hint">只出兩個數字的${opsTag(S.ops)}；${S.mathWho ? '轉完會從班上抽一位來作答' : '轉完直接出作答鍵盤'}（設定可以改）</div>`;
+  } else if (m === 'team') {
+    const N = S.teams;
+    h = `<div class="row" style="margin:0"><span class="lab" style="width:auto">分成</span><div class="seg" id="tN"></div></div>
+      <div class="btnrow">${teams && teams.left.length ? `<button class="big-btn gold" id="tSkip" ${teamSkip ? 'disabled' : ''}>直接分好</button>` : `<button class="big-btn gold" id="tGo" ${busy ? 'disabled' : ''}>${teams ? '再分一次' : '開始分隊'}</button>`}</div>
+      <div class="teams">${(teams ? teams.list : Array.from({ length: N }, () => [])).map((t, i) => `<div class="team" style="--c:${TEAM_COLORS[i]}"><h3><span>第${i + 1}隊</span><span>${t.length} 人</span></h3>
+        <div class="chips">${t.map((n, j) => `<span class="chip${teams && teams.fresh === n ? ' new' : ''}">${esc(n)}</span>`).join('')}</div></div>`).join('')}</div>
+      <div class="hint">今天請假的不會分進去；分好可以直接去玩圈圈叉叉、終極密碼</div>`;
+  } else if (m === 'prize') {
+    const tot = S.prizes.reduce((a, p) => a + p.w, 0) || 1;
+    h = spinBtn + `<div class="last"><div class="lab">剛剛轉到</div><div class="v">${prizeHist[0] ? esc(prizeHist[0]) : '—'}</div></div>
+      <div><div class="stat" style="margin-bottom:6px"><span>獎項和機會</span></div><div class="hist">${S.prizes.map(p => `<div style="display:flex;justify-content:space-between"><span>${esc(p.t)}</span><span class="num">${Math.round(p.w / tot * 100)}%</span></div>`).join('')}</div></div>
+      ${prizeHist.length > 1 ? `<div class="hint">之前：${prizeHist.slice(1, 8).map(esc).join('、')}</div>` : ''}
+      <div class="hint">只在轉盤上抽，不會自動加進點數後台</div>`;
+  }
+  sd.innerHTML = h;
+  if ($('spinBtn')) $('spinBtn').onclick = go;
+  if ($('resetPk')) $('resetPk').onclick = () => { C.picked = []; saveC(); last = null; fillWheels(); renderSide(); };
+  sd.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { if (busy) return; C.picked = C.picked.filter(n => n !== b.dataset.back); saveC(); fillWheels(); renderSide(); });
+  if ($('ansAgain')) $('ansAgain').onclick = () => askMath(last.q, last.who);
+  if ($('tN')) segRow('tN', [[2, '2 隊'], [3, '3 隊'], [4, '4 隊']], S.teams, v => { if (busy) return; S.teams = v; saveSettings(KEY, S); teams = null; fillWheels(); renderSide(); });
+  if ($('tGo')) $('tGo').onclick = go;
+  if ($('tSkip')) $('tSkip').onclick = () => { teamSkip = true; renderSide(); };
+}
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+// 正式名單有新生／退班，而 SUNNY 自己改過名單 → 問要不要套用
+function renderNotice(flash) {
+  const n = $('notice'), base = roster[S.cls];
+  if (flash) { n.innerHTML = flash; n.classList.add('show'); return; }
+  if (C.custom && C.base && base) {
+    const add = base.filter(x => !C.base.includes(x)), del = C.base.filter(x => !base.includes(x));
+    if (add.length || del.length) {
+      n.innerHTML = `📋 正式名單有更新：${add.map(x => '＋' + esc(x)).join(' ')} ${del.map(x => '－' + esc(x)).join(' ')}　要套用到你改過的名單嗎？<button id="nYes">套用</button><button class="ghost" id="nNo">不用</button>`;
+      n.classList.add('show');
+      $('nYes').onclick = () => { C.custom = C.custom.filter(x => !del.includes(x)).concat(add.filter(x => !C.custom.includes(x))); C.base = base.slice(); saveC(); render(); fillWheels(); };
+      $('nNo').onclick = () => { C.base = base.slice(); saveC(); renderNotice(); };
+      return;
+    }
+  }
+  if (!names().length) { n.innerHTML = rosterLive || Object.keys(roster).length ? '這個班還沒有名字，到「設定」打名單就可以轉了' : '名單讀不到（沒網路？）可以到「設定」自己打名單'; n.classList.add('show'); return; }
+  n.classList.remove('show');
+}
+let noticeT = null;
+function flashNotice(t) { clearTimeout(noticeT); renderNotice(t); noticeT = setTimeout(() => renderNotice(), 3500); }
+
+// ================= 轉！ =================
+const dur = () => SPEED[S.speed] || 5000;
+async function go() {
+  if (busy || document.querySelector('.ov.show')) return;
+  const m = S.mode;
+  if ((m === 'pick' || m === 'task' || m === 'team') && !present().length) return flashNotice('這個班還沒有名字，到「設定」打名單');
+  if (m === 'prize' && !S.prizes.length) return flashNotice('還沒有獎項，到「設定」新增');
+  busy = true; renderSide();
+  try { await ({ pick: goPick, task: goTask, math: goMath, team: goTeam, prize: goPrize })[m](); }
+  finally { busy = false; renderSide(); }
+}
+// 抽人（可一次抽好幾個：一個一個轉）
+async function goPick() {
+  let p = poolOrReset(true); wheels[0].set(p.map(n => ({ label: n })));
+  const n = Math.min(S.count, p.length), got = [];
+  for (let i = 0; i < n; i++) {
+    if (i) { await sleep(700); p = p.filter(x => !got.includes(x)); wheels[0].set(p.map(x => ({ label: x }))); }
+    const it = await wheels[0].spin(Math.floor(Math.random() * p.length), i ? Math.min(dur(), 3000) : dur());
+    got.push(it.label); SFX.place();
+  }
+  markPicked(got); last = { names: got };
+  await sleep(500); await showRes(got.length > 1 ? '這幾位上場！' : '輪到你了！', got);
+  wheels[0].set(poolOrReset(false).map(x => ({ label: x })));
+}
+async function goTask() {
+  const p = poolOrReset(true); wheels[0].set(p.map(n => ({ label: n })));
+  const who = (await wheels[0].spin(Math.floor(Math.random() * p.length), dur())).label; SFX.place();
+  last = { names: [who], task: '？' }; renderSide(); await sleep(500);
+  const task = (await wheels[1].spin(Math.floor(Math.random() * S.tasks.length), Math.max(2500, dur() * .8))).label;
+  markPicked([who]); last = { names: [who], task };
+  await sleep(500); await showRes('輪到你了！', [who], '任務：' + task);
+  wheels[0].set(poolOrReset(false).map(x => ({ label: x })));
+}
+function markPicked(arr) { arr.forEach(n => { if (!C.picked.includes(n)) C.picked.push(n); }); saveC(); }
+// 抽中的大字畫面
+function showRes(lab, arr, sub = '') {
+  if (S.dance) return celebrate(arr.map(esc).join('、'), (sub ? esc(sub) + '<br>' : '') + lab, '好！');
+  $('resLab').textContent = lab; $('resSub').textContent = sub;
+  $('resNames').className = 'names' + (arr.length > 2 ? ' many' : ''); $('resNames').innerHTML = arr.map(n => `<div class="nm">${esc(n)}</div>`).join('');
+  const ov = $('resOv'); SFX.win();
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div'); p.className = 'confetti'; p.textContent = ['🎉', '⭐', '✨', '🎈', '💖'][i % 5];
+    p.style.left = Math.random() * 100 + 'vw'; p.style.animationDuration = (2.2 + Math.random() * 2) + 's'; p.style.animationDelay = Math.random() * .8 + 's';
+    p.style.setProperty('--x', (Math.random() * 200 - 100) + 'px'); p.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+    ov.appendChild(p); setTimeout(() => p.remove(), 5000);
+  }
+  ov.classList.add('show');
+  return new Promise(res => { ov.onclick = () => { ov.classList.remove('show'); res(); }; });
+}
+
+// ================= 算式轉盤 =================
+const SYM = { add: '+', sub: '−', mul: '×', div: '÷' };
+function newQ() {
+  for (let i = 0; i < 80; i++) { const a = rnd(4, 40), ops = S.ops.filter(t => BUILD[t](a)); if (ops.length) return makeQ(a, ops); }
+  return makeQ(rnd(4, 40), S.ops);
+}
+function numItems(x) {
+  const lo = Math.max(1, x - 20), set = new Set([x]);
+  while (set.size < 8) set.add(rnd(lo, x + 20));
+  return shuffle([...set]).map(v => ({ label: String(v) }));
+}
+// 先出好題目，再把三個轉盤布置成轉得到它
+function mathFill(q) {
+  const [x, , y] = q ? q.expr.split(' ') : ['?', '', '?'];
+  let ops = S.ops.map(t => ({ label: SYM[t] })); while (ops.length < 4) ops = ops.concat(ops.slice(0, 4 - ops.length));
+  wheels[0].set(q ? numItems(+x) : [{ label: '?' }]); wheels[1].set(ops); wheels[2].set(q ? numItems(+y) : [{ label: '?' }]);
+}
+async function goMath() {
+  const q = newQ(), [x, s, y] = q.expr.split(' ');
+  mathFill(q);
+  const idx = (w, lab) => { const ix = w.items.map((it, i) => it.label === lab ? i : -1).filter(i => i >= 0); return pick(ix); };
+  const d = Math.max(2500, dur() * .7);
+  [0, 1, 2].forEach(k => { $('mx' + k).textContent = ''; $('mx' + k).className = ''; });
+  const show = k => it => { const e = $('mx' + k); e.textContent = it.label; e.className = 'on'; SFX.key(); };
+  await Promise.all([wheels[0].spin(idx(wheels[0], x), d).then(show(0)), wheels[1].spin(idx(wheels[1], s), d * 1.3).then(show(1)), wheels[2].spin(idx(wheels[2], y), d * 1.6).then(show(2))]);
+  SFX.place();
+  let who = '';
+  if (S.mathWho && present().length) { const p = poolOrReset(true); who = pick(p); markPicked([who]); }
+  last = { q, who }; renderSide(); await sleep(600);
+  await askMath(q, who);
+}
+function askMath(q, who) {
+  $('qWho').innerHTML = who ? `答題：<span style="color:#e86a92">${esc(who)}</span>` : '大家一起算！';
+  $('qExpr').innerHTML = exprHTML(q.expr) + '<span class="expr" style="color:var(--muted)">&nbsp;= ?</span>';
+  $('qAns').textContent = ''; $('qAns').className = 'ans'; $('qPad').classList.remove('locked');
+  $('qOv').classList.add('show');
+  return new Promise(res => {
+    let done = false;
+    const end = async ok => {
+      if (done) return; done = true; $('qPad').classList.add('locked');
+      const a = $('qAns');
+      if (ok) { a.className = 'ans ok'; a.textContent = '✓ 答對了！'; SFX.ding(); }
+      else { a.className = 'ans no'; a.innerHTML = `答案是 <span class="num">${q.answer}</span>`; SFX.bad(); }
+      await sleep(ok ? 1000 : 2400); $('qOv').classList.remove('show');
+      if (ok) await celebrate(`🎉 ${who ? esc(who) + ' ' : ''}答對了！`, `${exprHTML(q.expr)} = <span class="num">${q.answer}</span>`, '好！');
+      res();
+    };
+    const kp = keypad($('qPad'), $('qScreen'), { max: 3, onOk: v => { if (v === q.answer) end(true); else { $('qAns').className = 'ans no'; $('qAns').textContent = '再想想看！'; SFX.bad(); kp.shake(); kp.clear(); } } });
+    $('qSkip').onclick = () => end(false);
+  });
+}
+
+// ================= 分隊 =================
+async function goTeam() {
+  const N = S.teams; teams = { list: Array.from({ length: N }, () => []), left: shuffle(present().slice()), fresh: '' }; teamSkip = false;
+  wheels[0].set(teams.left.map(n => ({ label: n })));
+  let k = Math.floor(Math.random() * N);
+  while (teams.left.length) {
+    let who;
+    if (teamSkip) who = teams.left[Math.floor(Math.random() * teams.left.length)];
+    else { renderSide(); who = (await wheels[0].spin(Math.floor(Math.random() * teams.left.length), 1100)).label; SFX.place(); await sleep(250); }
+    // 人少的隊先拿，一樣多就輪流
+    const min = Math.min(...teams.list.map(t => t.length)); while (teams.list[k % N].length !== min) k++;
+    teams.list[k % N].push(who); k++;
+    teams.left = teams.left.filter(n => n !== who); teams.fresh = who;
+    if (!teamSkip || !teams.left.length) { wheels[0].set(teams.left.map(n => ({ label: n }))); renderSide(); }
+  }
+  teams.fresh = ''; wheels[0].set(teamItems()); SFX.win(); flashNotice(`✅ 分好了！${N} 隊各 ${teams.list.map(t => t.length).join('／')} 人`);
+}
+
+// ================= 幸運獎勵 =================
+async function goPrize() {
+  const tot = S.prizes.reduce((a, p) => a + p.w, 0); let r = Math.random() * tot, i = 0;
+  while (i < S.prizes.length - 1 && (r -= S.prizes[i].w) >= 0) i++;
+  const it = await wheels[0].spin(i, dur());
+  prizeHist.unshift(it.label); await sleep(500);
+  if (/再接再厲|下次|銘謝/.test(it.label)) { SFX.bad(); await showResPlain('差一點點！', it.label); }
+  else await celebrate(`🎁 ${esc(it.label)}`, '恭喜轉到獎勵！', '好！');
+}
+function showResPlain(lab, t) {
+  $('resLab').textContent = lab; $('resSub').textContent = '下次一定轉到大獎！'; $('resNames').className = 'names many'; $('resNames').innerHTML = `<div class="nm">${esc(t)}</div>`;
+  const ov = $('resOv'); ov.classList.add('show');
+  return new Promise(res => { ov.onclick = () => { ov.classList.remove('show'); res(); }; });
+}
+
+// ================= 設定 =================
+let T = {};
+function readNames(txt) { const out = []; txt.split(/\n/).map(s => s.trim()).filter(Boolean).forEach(s => { if (!out.includes(s)) out.push(s); }); return out; }
+function drawAbsent() {
+  const list = readNames($('sNames').value);
+  $('sAbsent').innerHTML = list.map(n => `<button class="chip${T.absent.includes(n) ? ' off' : ''}" data-n="${esc(n)}">${esc(n)}</button>`).join('') || '<span class="hint">名單是空的</span>';
+  $('sAbsent').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const n = b.dataset.n; T.absent = T.absent.includes(n) ? T.absent.filter(x => x !== n) : [...T.absent, n]; drawAbsent(); });
+}
+function drawPrizes() {
+  const tot = T.prizes.reduce((a, p) => a + (+p.w || 0), 0) || 1;
+  $('sPrizes').innerHTML = T.prizes.map((p, i) => `<div class="prow"><input data-i="${i}" data-k="t" value="${esc(p.t)}" placeholder="獎項名稱"><input data-i="${i}" data-k="w" type="number" min="1" max="999" value="${p.w}"><span class="pct">${Math.round((+p.w || 0) / tot * 100)}%</span><button data-del="${i}">✕</button></div>`).join('');
+  $('sPrizes').querySelectorAll('input').forEach(inp => inp.oninput = () => { const p = T.prizes[inp.dataset.i]; if (inp.dataset.k === 't') p.t = inp.value; else { p.w = Math.max(0, parseInt(inp.value, 10) || 0); $('sPrizes').querySelectorAll('.pct').forEach((el, j) => { const t2 = T.prizes.reduce((a, q) => a + q.w, 0) || 1; el.textContent = Math.round(T.prizes[j].w / t2 * 100) + '%'; }); } });
+  $('sPrizes').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { T.prizes.splice(+b.dataset.del, 1); drawPrizes(); });
+}
+function drawSet() {
+  segRow('sNoRep', [[true, '先休息，輪完再重來'], [false, '可以一直被抽到']], T.noRepeat, v => { T.noRepeat = v; drawSet(); });
+  segRow('sCount', [1, 2, 3, 4, 5].map(n => [n, n + ' 個']), T.count, v => { T.count = v; drawSet(); });
+  segRow('sSpeed', [['s', '短（3 秒）'], ['m', '中（5 秒）'], ['l', '長（8 秒）']], T.speed, v => { T.speed = v; drawSet(); });
+  segRow('sDance', [[false, '大字＋彩帶'], [true, '動物跳舞＋音樂']], T.dance, v => { T.dance = v; drawSet(); });
+  segRow('sOps', Object.entries(OPS), T.ops, v => { T.ops = T.ops.includes(v) ? T.ops.filter(x => x !== v) : [...T.ops, v]; if (!T.ops.length) T.ops = [v]; drawSet(); }, true);
+  segRow('sWho', [[true, '從班上抽一位'], [false, '大家一起算']], T.mathWho, v => { T.mathWho = v; drawSet(); });
+}
+$('setBtn').onclick = () => {
+  if (busy) return;
+  T = JSON.parse(JSON.stringify(S)); T.absent = C.absent.slice(); T.prizes = S.prizes.map(p => ({ ...p }));
+  $('sNameTitle').textContent = CLASSES.find(c => c[0] === S.cls)[1] + '的名單' + (C.custom ? '（你改過的）' : '（正式名單）');
+  $('sNames').value = names().join('\n'); $('sTasks').value = S.tasks.join('\n');
+  drawSet(); drawAbsent(); drawPrizes(); $('setOv').classList.add('show');
+};
+$('sNames').oninput = drawAbsent;
+$('sRestore').onclick = () => { $('sNames').value = (roster[S.cls] || []).join('\n'); drawAbsent(); };
+$('sTaskReset').onclick = () => { $('sTasks').value = DEF_TASKS.join('\n'); };
+$('sPrizeAdd').onclick = () => { T.prizes.push({ t: '', w: 10 }); drawPrizes(); $('sPrizes').querySelector('.prow:last-child input').focus(); };
+$('sPrizeReset').onclick = () => { T.prizes = DEF_PRIZES.map(p => ({ ...p })); drawPrizes(); };
+$('setOv').onclick = e => { if (e.target.id === 'setOv') $('setOv').classList.remove('show'); };
+$('saveBtn').onclick = () => {
+  const list = readNames($('sNames').value), off = roster[S.cls] || [];
+  if (list.join('\n') === off.join('\n')) { C.custom = null; C.base = null; } else if (list.join('\n') !== names().join('\n')) { C.custom = list; C.base = off.slice(); }
+  C.absent = T.absent.filter(n => list.includes(n)); C.absentDay = today(); saveC();
+  const tasks = readNames($('sTasks').value);
+  S = { ...T, tasks: tasks.length ? tasks : DEF_TASKS, prizes: T.prizes.filter(p => p.t.trim() && p.w > 0).map(p => ({ t: p.t.trim(), w: p.w })) };
+  delete S.absent; saveSettings(KEY, S);
+  $('setOv').classList.remove('show'); teams = null; render(); buildStage();
+};
+
+// ================= 開始 =================
+$('helpBtn').onclick = () => showHelp(...HELP, '知道了');
+document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !document.querySelector('.ov.show') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); go(); } });
+async function loadRoster() {
+  try {
+    const r = await fetch(ROSTER_URL + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0;
+    const j = await r.json(); delete j.updated; rosterLive = true;
+    const changed = JSON.stringify(j) !== JSON.stringify(roster); roster = j; localStorage.setItem('wheel_roster', JSON.stringify(j));
+    if (changed && !busy) { render(); fillWheels(); }
+  } catch (_) { renderNotice(); }
+}
+render(); buildStage(); loadRoster();
+let seen = false; try { seen = sessionStorage.getItem('wheel_helped'); sessionStorage.setItem('wheel_helped', '1'); } catch (_) {}
+if (!seen) showHelp(...HELP, '知道了，開始轉！');
+</script>
+</body>
+</html>
