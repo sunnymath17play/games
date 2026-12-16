@@ -9,21 +9,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="../shared/common.css" />
 <style>
+/* jf open 粉圓（OFL 免費圓體）；只有一種粗細，宣告成全粗細免得瀏覽器硬加粗 */
+@font-face{font-family:Huninn;src:url(../shared/fonts/jf-openhuninn-2.1.woff2) format("woff2");font-weight:100 900;font-display:swap}
+body,button,textarea,input,.panel textarea,.prow input{font-family:Huninn,"Noto Sans TC",system-ui,sans-serif}
 .wrap{display:flex;flex-direction:column;gap:14px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .bar .seg button{font-size:17px;padding:8px 16px}
-.seg.mode button.on{background:#e86a92}
+.seg.mode button.on{background:#F0B93A;color:#4a3200}
 .notice{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-radius:14px;background:#fff4d6;border:1.5px solid #f0d58a;font-size:17px;font-weight:700}
 .notice.show{display:flex}
 .notice button{background:var(--green);color:#fff;border-radius:999px;padding:5px 14px;font-size:15px;font-weight:700}
 .notice button.ghost{background:#fff;color:var(--green);border:1.5px solid #ddd5bf}
 .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px}
 .stage{min-height:0;display:flex;gap:10px;padding:16px;align-items:stretch;justify-content:center;
-  background:radial-gradient(circle,#fff 0 2px,transparent 2.5px) 0 0/26px 26px,linear-gradient(160deg,#fff7fb,#f3fbff)}
+  background:#FFF8EE}
 .stage.math{flex-direction:column}
 .mrow{flex:1;min-height:0;display:flex;gap:10px}
 .mexpr{display:flex;justify-content:center;align-items:center;gap:.35em;font-family:Fredoka,"Noto Sans TC",sans-serif;font-weight:700;font-size:clamp(40px,min(6vw,9vh),96px);color:var(--green);padding-bottom:6px}
-.mexpr span{min-width:1.3em;text-align:center;border-bottom:4px dashed #f2b6ca;line-height:1.2}
+.mexpr span{min-width:1.3em;text-align:center;border-bottom:4px dashed #f0d58a;line-height:1.2}
 .mexpr span.on{border-bottom-color:transparent;animation:popIn .45s}
 .mexpr .q{color:var(--muted);border:0}
 .wb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -35,8 +38,8 @@
 .spin:active{transform:translateY(4px);box-shadow:0 1px 0 #c08e1c}
 .spin:disabled{opacity:.45}
 .small{background:#fff;border:1.5px solid #dcd6c4;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:700;color:var(--green2)}
-.last{border-radius:18px;background:#fff6fa;border:2px dashed #f2b6ca;padding:12px 14px;text-align:center;min-height:92px;display:flex;flex-direction:column;justify-content:center}
-.last .lab{font-size:14px;font-weight:900;color:#c9768f;letter-spacing:2px}
+.last{border-radius:18px;background:#FFF8EE;border:2px dashed #f0d58a;padding:12px 14px;text-align:center;min-height:92px;display:flex;flex-direction:column;justify-content:center}
+.last .lab{font-size:14px;font-weight:900;color:#b8862b;letter-spacing:2px}
 .last .v{font-size:36px;font-weight:900;color:var(--ink);line-height:1.25;word-break:break-all}
 .last .v small{display:block;font-size:20px;color:var(--green2)}
 .stat{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700;color:var(--muted)}
@@ -56,12 +59,14 @@ button.chip:hover{background:#e7e2d3}
 .hist{display:flex;flex-direction:column;gap:6px}
 .hist div{padding:6px 12px;border-radius:12px;background:#f7f4ec;font-weight:700;font-size:16px}
 /* 抽中 */
-.res{flex-direction:column;background:rgba(255,246,251,.97);text-align:center;overflow:hidden;cursor:pointer}
-.res .lab{font-size:clamp(22px,2.6vw,36px);font-weight:900;color:#c9768f;letter-spacing:6px;position:relative;z-index:2}
+.res{flex-direction:column;background:rgba(255,248,238,.97);text-align:center;overflow:hidden;cursor:pointer}
+.res .cheer{height:clamp(150px,32vh,320px);position:relative;z-index:2;animation:hop .9s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-4%) rotate(2deg)}}
+.res .lab{font-size:clamp(22px,2.6vw,36px);font-weight:900;color:#b8862b;letter-spacing:6px;position:relative;z-index:2}
 .res .names{display:flex;flex-wrap:wrap;justify-content:center;gap:2vw 5vw;max-width:92vw;position:relative;z-index:2}
 .res .nm{font-size:clamp(80px,15vw,220px);font-weight:900;color:var(--green);line-height:1.15;animation:bang .6s cubic-bezier(.2,2,.4,1);text-shadow:0 6px 0 #fff}
 .res .names.many .nm{font-size:clamp(56px,8vw,120px)}
-.res .sub{font-size:clamp(28px,4vw,60px);font-weight:900;color:#e86a92;margin-top:6px;position:relative;z-index:2}
+.res .sub{font-size:clamp(28px,4vw,60px);font-weight:900;color:#e9893f;margin-top:6px;position:relative;z-index:2}
 .res .big-btn{margin-top:26px;position:relative;z-index:2}
 /* 算式作答 */
 .qov{flex-direction:column;background:var(--cream);text-align:center}
@@ -117,7 +122,7 @@ button.chip:hover{background:#e7e2d3}
 </div>
 
 <!-- 抽中 -->
-<div class="ov res" id="resOv"><div class="lab" id="resLab"></div><div class="names" id="resNames"></div><div class="sub" id="resSub"></div><button class="big-btn gold" id="resBtn">好！</button></div>
+<div class="ov res" id="resOv"><img class="cheer" id="resCheer" src="img/cheer.png" alt=""><div class="lab" id="resLab"></div><div class="names" id="resNames"></div><div class="sub" id="resSub"></div><button class="big-btn gold" id="resBtn">好！</button></div>
 
 <!-- 算式作答 -->
 <div class="ov qov" id="qOv">
@@ -169,8 +174,9 @@ const MODES = [['pick', '抽人'], ['task', '人＋任務'], ['math', '算式'],
 const DEF_TASKS = ['上台解一題', '當小老師講一題', '說一句九九乘法', '幫大家出一題', '加一點 ⭐', '再抽一位朋友幫忙'];
 const DEF_PRIZES = [{ t: '寵物蛋 +1 點', w: 30 }, { t: '寵物蛋 +2 點', w: 15 }, { t: '座位瞬移卡', w: 5 }, { t: '免寫一題', w: 15 }, { t: '選下堂遊戲', w: 10 }, { t: '再接再厲', w: 25 }];
 const SPEED = { s: 3000, m: 5000, l: 8000 };
-const PAL = ['#ff9ebb', '#ffd166', '#8fd8f8', '#b5e48c', '#c8b6ff', '#ffb38a', '#7ee0c3', '#ffc6e0'];
-const PAL2 = ['#ffd166', '#8fd8f8', '#ff9ebb', '#b5e48c', '#c8b6ff', '#ffb38a'];
+// 阿居定的 8 色（柔和、深咖啡字都看得清楚）；任務／獎勵轉盤從第 4 色開始，跟名字轉盤分開
+const PAL = ['#F6D66B', '#A9D6B3', '#F6B37E', '#8FC6E8', '#F2A38F', '#C6DB7A', '#E89AB4', '#8EC9BE'];
+const PAL2 = PAL.slice(3).concat(PAL.slice(0, 3));
 const TEAM_COLORS = ['#e5484d', '#2f80ed', '#27ae60', '#9b51e0'], TEAM_TINT = ['#f9b4b6', '#a9cbf7', '#a3e0b9', '#d5b8f2'];
 // 分好隊：轉盤換成各隊顏色
 const teamItems = () => teams.list.flatMap((t, i) => t.map(n => ({ label: n, c: TEAM_TINT[i] })));
@@ -225,51 +231,44 @@ class Wheel {
   draw() {
     const c = this.ctx, s = this.size; if (!s) return;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, s, s);
-    const cx = s / 2, cy = s / 2 + s * .025, R = s * .43, U = -Math.PI / 2;
-    // 外框＋小燈泡
-    c.save(); c.shadowColor = 'rgba(120,60,90,.25)'; c.shadowBlur = s * .03; c.shadowOffsetY = s * .012;
-    c.beginPath(); c.arc(cx, cy, R + s * .04, 0, Math.PI * 2); c.fillStyle = '#ff7fa6'; c.fill(); c.restore();
-    c.beginPath(); c.arc(cx, cy, R + s * .04, 0, Math.PI * 2); c.lineWidth = s * .008; c.strokeStyle = '#fff'; c.stroke();
-    const NB = 20; for (let i = 0; i < NB; i++) { const a = i / NB * Math.PI * 2 + this.rot * .0;
-      c.beginPath(); c.arc(cx + Math.cos(a) * (R + s * .021), cy + Math.sin(a) * (R + s * .021), s * .0095, 0, Math.PI * 2);
-      c.fillStyle = (i + this.blink) % 2 ? '#fff6c2' : '#ffe066'; c.fill(); }
+    const cx = s / 2, cy = s * .545, R = s * .40, U = -Math.PI / 2;
+    // 外框：深綠＋雙層金邊（阿居定的，不放燈泡）
+    const ring = (r, col) => { c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fillStyle = col; c.fill(); };
+    c.save(); c.shadowColor = 'rgba(36,80,60,.28)'; c.shadowBlur = s * .03; c.shadowOffsetY = s * .012; ring(R + s * .042, '#F0B93A'); c.restore();
+    ring(R + s * .034, '#24503C'); ring(R + s * .009, '#F0B93A'); ring(R + s * .002, '#FFF8EE');
     // 扇形
     if (!this.items.length) {
       c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.fillStyle = '#eee9dc'; c.fill();
-      c.fillStyle = '#9a9488'; c.font = `900 ${s * .05}px "Noto Sans TC"`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(this.opt.empty || '沒有名字', cx, cy - R * .5);
+      c.fillStyle = '#9a9488'; c.font = `${s * .05}px Huninn, "Noto Sans TC"`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(this.opt.empty || '沒有名字', cx, cy - R * .5);
     }
     this.items.forEach((it, i) => {
       const a0 = this.rot + it.a0 + U, a1 = this.rot + it.a1 + U;
       c.beginPath(); if (this.items.length === 1) c.arc(cx, cy, R, 0, Math.PI * 2); else { c.moveTo(cx, cy); c.arc(cx, cy, R, a0, a1); c.closePath(); }
-      c.fillStyle = it.c; c.fill(); c.lineWidth = Math.max(1.5, s * .004); c.strokeStyle = '#fff'; c.stroke();
-      if (i === this.hi) { c.fillStyle = 'rgba(255,255,255,.35)'; c.fill(); c.lineWidth = s * .012; c.strokeStyle = '#ffe066'; c.stroke(); }
+      c.fillStyle = it.c; c.fill(); c.lineWidth = Math.max(1.5, s * .004); c.strokeStyle = '#FFF8EE'; c.stroke();
+      if (i === this.hi) { c.fillStyle = 'rgba(255,255,255,.3)'; c.fill(); c.lineWidth = s * .012; c.strokeStyle = '#F0B93A'; c.stroke(); }
       // 名字：沿半徑排，左半邊翻正才好讀；字多又夠寬就折成兩行
       const sp = it.a1 - it.a0, inner = R * .3, outer = R * .93, avail = outer - inner, mid = (a0 + a1) / 2;
       const lab = String(it.label), half = Math.ceil(lab.length / 2);
       const lines = lab.length > 5 && sp > .6 ? [lab.slice(0, half), lab.slice(half)] : [lab];
       let fs = Math.min(R * (this.opt.maxFont || .15), Math.min(sp, 1.6) * R * .62 * .78 / lines.length);
-      const fam = /^[\d+−×÷? ]+$/.test(lab) ? 'Fredoka' : '"Noto Sans TC"';
-      c.font = `900 ${fs}px ${fam}`; const w = Math.max(...lines.map(t => c.measureText(t).width)); if (w > avail) { fs *= avail / w; c.font = `900 ${fs}px ${fam}`; }
+      const num = /^[\d+−×÷? ]+$/.test(lab), fam = num ? 'Fredoka' : 'Huninn, "Noto Sans TC"', wt = num ? '600 ' : '';
+      c.font = `${wt}${fs}px ${fam}`; const w = Math.max(...lines.map(t => c.measureText(t).width)); if (w > avail) { fs *= avail / w; c.font = `${wt}${fs}px ${fam}`; }
       const flip = Math.cos(mid) < -.01;
       c.save(); c.translate(cx, cy); c.rotate(flip ? mid + Math.PI : mid);
-      c.textAlign = flip ? 'left' : 'right'; c.textBaseline = 'middle'; c.fillStyle = '#3a2a35';
-      lines.forEach((t, k) => c.fillText(t, flip ? -outer : outer, (k - (lines.length - 1) / 2) * fs * 1.1 + fs * .04)); c.restore();
+      c.textAlign = flip ? 'left' : 'right'; c.textBaseline = 'middle'; c.fillStyle = '#4a3428'; c.strokeStyle = '#fff'; c.lineWidth = fs * .2; c.lineJoin = 'round';
+      lines.forEach((t, k) => { const x = flip ? -outer : outer, y = (k - (lines.length - 1) / 2) * fs * 1.1 + fs * .04; c.strokeText(t, x, y); c.fillText(t, x, y); }); c.restore();
     });
     // 中間浩克
-    const hr = R * .25;
-    c.save(); c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowBlur = s * .02;
-    c.beginPath(); c.arc(cx, cy, hr, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.restore();
-    c.beginPath(); c.arc(cx, cy, hr, 0, Math.PI * 2); c.lineWidth = s * .012; c.strokeStyle = '#ffd166'; c.stroke();
-    if (HULK.complete && HULK.naturalWidth) {
-      const k = Math.min(hr * 1.55 / HULK.naturalWidth, hr * 1.55 / HULK.naturalHeight), w = HULK.naturalWidth * k, h = HULK.naturalHeight * k;
-      c.save(); c.beginPath(); c.arc(cx, cy, hr * .92, 0, Math.PI * 2); c.clip(); c.drawImage(HULK, cx - w / 2, cy - h / 2 + hr * .06, w, h); c.restore();
-    }
-    // 指針
-    c.save(); c.translate(cx, cy - R - s * .045); c.rotate(-this.wob * .35);
-    c.beginPath(); c.moveTo(-s * .038, 0); c.lineTo(s * .038, 0); c.lineTo(0, s * .085); c.closePath();
-    c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = s * .012; c.fillStyle = '#e5484d'; c.fill();
-    c.shadowBlur = 0; c.lineWidth = s * .008; c.strokeStyle = '#fff'; c.lineJoin = 'round'; c.stroke();
-    c.beginPath(); c.arc(0, s * .006, s * .016, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.restore();
+    // 中間浩克（阿居畫的，金環畫在圖裡）
+    const hr = R * .29;
+    c.save(); c.shadowColor = 'rgba(36,80,60,.25)'; c.shadowBlur = s * .02; c.beginPath(); c.arc(cx, cy, hr * .96, 0, Math.PI * 2); c.fillStyle = '#FFF8EE'; c.fill(); c.restore();
+    if (ok(HUB)) { const w = hr * 2.04, h = w * HUB.naturalHeight / HUB.naturalWidth; c.drawImage(HUB, cx - w / 2, cy - h / 2, w, h); }
+    // 指針：阿居畫的星星魔法棒，尖端插進轉盤邊
+    const ph = s * .16, pw = ok(PTR) ? ph * PTR.naturalWidth / PTR.naturalHeight : ph * .66, tip = cy - R + R * .07, sy = tip - ph * .68;
+    c.save(); c.translate(cx, sy); c.rotate(-this.wob * .3); c.shadowColor = 'rgba(36,80,60,.3)'; c.shadowBlur = s * .012; c.shadowOffsetY = s * .005;
+    if (ok(PTR)) c.drawImage(PTR, -pw / 2, -ph * .32, pw, ph);
+    else { c.beginPath(); c.moveTo(-s * .038, 0); c.lineTo(s * .038, 0); c.lineTo(0, tip - sy); c.closePath(); c.fillStyle = '#F0B93A'; c.fill(); }
+    c.restore();
   }
   // 轉到第 idx 格（先決定結果，再演出來）
   spin(idx, dur) {
@@ -288,7 +287,11 @@ class Wheel {
   }
   destroy() { this.ro.disconnect(); this.cv.remove(); }
 }
-const HULK = new Image(); HULK.onload = () => wheels.forEach(w => w.draw()); HULK.src = '../shared/img/hulk_flex.png';
+// 阿居畫的轉盤圖（2026-12-16）：中心浩克、星星魔法棒指針；抽中畫面的歡呼浩克在 HTML 裡
+const img = src => { const i = new Image(); i.onload = () => wheels.forEach(w => w.draw()); i.src = src; return i; };
+const HUB = img('img/hub.png'), PTR = img('img/pointer.png'), ok = i => i.complete && i.naturalWidth > 0;
+// 粉圓載好再重畫轉盤（canvas 不會自己換字）
+if (document.fonts) document.fonts.load('40px Huninn').then(() => wheels.forEach(w => w.draw())).catch(() => {});
 
 // ================= 畫面 =================
 function buildStage() {
@@ -420,7 +423,7 @@ function markPicked(arr) { arr.forEach(n => { if (!C.picked.includes(n)) C.picke
 // 抽中的大字畫面
 function showRes(lab, arr, sub = '') {
   if (S.dance) return celebrate(arr.map(esc).join('、'), (sub ? esc(sub) + '<br>' : '') + lab, '好！');
-  $('resLab').textContent = lab; $('resSub').textContent = sub;
+  $('resCheer').style.display = ''; $('resLab').textContent = lab; $('resSub').textContent = sub;
   $('resNames').className = 'names' + (arr.length > 2 ? ' many' : ''); $('resNames').innerHTML = arr.map(n => `<div class="nm">${esc(n)}</div>`).join('');
   const ov = $('resOv'); SFX.win();
   for (let i = 0; i < 30; i++) {
@@ -465,7 +468,7 @@ async function goMath() {
   await askMath(q, who);
 }
 function askMath(q, who) {
-  $('qWho').innerHTML = who ? `答題：<span style="color:#e86a92">${esc(who)}</span>` : '大家一起算！';
+  $('qWho').innerHTML = who ? `答題：<span style="color:#e9893f">${esc(who)}</span>` : '大家一起算！';
   $('qExpr').innerHTML = exprHTML(q.expr) + '<span class="expr" style="color:var(--muted)">&nbsp;= ?</span>';
   $('qAns').textContent = ''; $('qAns').className = 'ans'; $('qPad').classList.remove('locked');
   $('qOv').classList.add('show');
@@ -513,7 +516,7 @@ async function goPrize() {
   else await celebrate(`🎁 ${esc(it.label)}`, '恭喜轉到獎勵！', '好！');
 }
 function showResPlain(lab, t) {
-  $('resLab').textContent = lab; $('resSub').textContent = '下次一定轉到大獎！'; $('resNames').className = 'names many'; $('resNames').innerHTML = `<div class="nm">${esc(t)}</div>`;
+  $('resCheer').style.display = 'none'; $('resLab').textContent = lab; $('resSub').textContent = '下次一定轉到大獎！'; $('resNames').className = 'names many'; $('resNames').innerHTML = `<div class="nm">${esc(t)}</div>`;
   const ov = $('resOv'); ov.classList.add('show');
   return new Promise(res => { ov.onclick = () => { ov.classList.remove('show'); res(); }; });
 }
