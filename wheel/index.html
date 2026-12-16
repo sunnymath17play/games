@@ -4,8 +4,15 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>魔法轉盤・SUNNY魔法數學</title>
-<link rel="icon" href="../img/icon-192.png" />
-<link rel="apple-touch-icon" href="../img/icon-180.png" />
+<!-- 平板主畫面：阿居畫的轉盤圖示，點開全螢幕 -->
+<meta name="theme-color" content="#24503C" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="魔法轉盤" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="img/icon-192.png" />
+<link rel="apple-touch-icon" href="img/icon-180.png" />
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="../shared/common.css" />
 <style>
@@ -578,6 +585,8 @@ async function loadRoster() {
   } catch (_) { renderNotice(); }
 }
 render(); buildStage(); loadRoster();
+// 從主畫面直接開也掛上遊戲盒的 service worker（沒網路照樣打得開）
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
 let seen = false; try { seen = sessionStorage.getItem('wheel_helped'); sessionStorage.setItem('wheel_helped', '1'); } catch (_) {}
 if (!seen) showHelp(...HELP, '知道了，開始轉！');
 </script>
